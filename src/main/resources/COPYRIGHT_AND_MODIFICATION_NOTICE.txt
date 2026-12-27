@@ -1,0 +1,54 @@
+================================================================================
+Construct's Armory (匠魂护甲 ConArm-MITE v1.7.0) — 显著版权声明、修改记录与 LGPL v3 合规声明
+Prominent Copyright Notice, Modification Log & GNU LGPL v3.0-or-later Compliance Notice
+================================================================================
+
+【显著告知 / PROMINENT NOTICE (GNU LGPL v3 Section 4)】
+本作品（ConArm-MITE）使用了原作者 C4 开发的 Construct's Armory 开源库并对其进行了移植修改：
+  - 原作名称：Construct's Armory (1.12.2-1.2.5.10)
+  - 原作版权：Copyright (C) 2018-2019 C4
+  - 上游仓库：https://github.com/TheIllusiveC4/ConstructsArmory
+  - 保护许可：Construct's Armory 库及其在本作品中的全部修改与使用均受
+              《GNU 宽通用公共许可证第 3 版或更高版本》(GNU Lesser General Public License
+              v3.0 or later, SPDX: LGPL-3.0-or-later) 保护。
+
+1. 版权与许可证文本完整保留声明 (Obligation 1: Retention of Copyright & License Texts)
+   - 本工程全部 47 个 Java 源文件头部均完整保留了 `Copyright (C) 2018-2019 C4` 版权声明、
+     修改日期说明及 GNU LGPL v3.0-or-later 授权文本。
+   - 原版未删改的许可证全文随源码根目录（`LICENSE`、`COPYING.GPL3`、`COPYING.LESSER`）以及
+     编译后 JAR 包内（`licenses/LICENSE`、`licenses/GPL`、`licenses/GPL.LESSER`）一并分发。
+
+2. 修改部分的开源授权与修改记录 (Obligation 2: Open-Sourcing All Modifications under LGPL v3)
+   本移植版对 Construct's Armory 库所作的全部修改（`c4.conarm.mite.*`）均以相同的
+   **GNU LGPL v3.0-or-later** 许可证完全开源。主要修改记录（2026-12-25 至 2026-12-27）：
+   - [2026-12-25] 将 Construct's Armory 从 Minecraft 1.12.2 Forge 架构移植至
+     Minecraft 1.6.4-MITE FishModLoader (`FML >= 3.4.0`, Java 17)，保留原作 64x64 立体 3D
+     护甲与旅行者配饰模型、盔甲组装台/锻造台、不稳定黑曜石、盔甲锻造手册与词条强化机制；
+   - [2026-12-26] 通过公开接口 `slimeknights.tconstruct.mite.lib.TinkerAddonApi` 实现与独立
+     匠魂本体 `TConstruct-MITE` (MIT License) 的运行时动态链接解耦，支持分级护甲金属铸模、
+     MITE 196 胸甲 `0.33 = 1 级` 白板属性对齐、原版附魔 100% 禁用及高难特殊暮色森林动态联动；
+   - [2026-12-27 v1.7.0] 按 MITE 原版规范禁用石制护甲与石护甲部件，补齐 `zh_cn.lang` 与
+     `zh_CN.lang` 全中文汉化，并修复 EMI / Holy-GL4ES 多层透明混合渲染色块问题。
+
+3. 完整对应源代码获取与重新链接机制 (Obligation 3: Complete Corresponding Source & Relinking)
+   - 完整对应源代码（Corresponding Source）：包含生成、安装、修改和重新打包 `ConArm-MITE-1.7.0.jar`
+     所需的全部 Java 源码（`src/main/java/`）、资源贴图与配置（`src/main/resources/`）、编译期外部接口桩
+     （`src/compileStubs/java/`）及构建控制脚本（`build.gradle`、`build_jar.sh`、`build_jar.bat`、
+     `relink_with_tconstruct.sh`、`relink_with_tconstruct.bat`）。
+   - 动态链接与重链接说明：`ConArm-MITE-1.7.0.jar` 与宿主模组 `TConstruct-MITE-1.7.0.jar`（已按兼容的
+     MIT 许可证完整提供全部源码与目标 JAR）通过 JVM / FishModLoader 类加载器在运行时动态链接。
+     用户修改本库代码并执行 `./build_jar.sh`（或 `build_jar.bat` / `gradle jar`）后，只需将新生成的
+     `ConArm-MITE-1.7.0.jar` 替换放入 `.minecraft/mods/` 目录，即可直接与 `TConstruct-MITE-1.7.0.jar`
+     重新组合并正常运行。
+
+4. 组合作品用户自由修改、重新组合与逆向调试权利保障 (Obligation 4: Combined Work User Freedoms)
+   无论本模组单独分发，还是与 `TConstruct-MITE` 或整合包作为“组合作品（Combined Work）”一同分发：
+   - 任何许可条款均**不限制**用户修改 `ConArm-MITE` 库代码并将其与 `TConstruct-MITE` 或游戏环境重新组合运行；
+   - 任何许可条款均**不禁止、不限制**用户为调试上述修改或验证兼容性而对组合作品进行反编译、反汇编、
+     逆向工程与运行时调试（严格保障 GNU LGPL v3 第 4 条第 d、e 款授予用户的全部自由）。
+
+5. 免责与无担保声明 (Disclaimer of Warranty)
+   This library is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+   without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+   See the GNU Lesser General Public License v3.0 for more details.
+================================================================================
