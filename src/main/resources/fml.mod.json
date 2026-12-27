@@ -1,19 +1,20 @@
 {
   "schemaVersion": 1,
   "id": "conarm",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "environment": "*",
-  "name": "Construct's Armory (匠魂护甲 - 独立附属)",
-  "description": "Construct's Armory v1.7.0 (匠魂护甲独立附属 - 1.6.4-MITE FML 3.4 移植修改版)。显著声明：本模组使用并修改自 C4 开发的 Construct's Armory 库 (Copyright (C) 2018-2019 C4)，该库及本模组的全部修改均受 GNU LGPL v3.0-or-later 开源许可证保护；用户享有自由查看对应源码、修改库代码、重新编译替换 JAR 并与 TConstruct-MITE 重新链接组合及逆向调试的全部权利。",
+  "name": "ConstructsArmory-MITE-Reborn (匠魂护甲 MITE 独立附属)",
+  "description": "ConstructsArmory-MITE-Reborn v1.7.1 (匠魂护甲独立附属 - 1.6.4-MITE FML 3.4 移植修改版)。显著声明：本模组使用并修改自 C4 开发的 Construct's Armory 库 (Copyright (C) 2018-2019 C4)，该库及本模组的全部修改均受 GNU LGPL v3.0-or-later 开源许可证保护；对应修改版开源仓库位于 https://github.com/y58293108-dot/ConstructsArmory-MITE-Reborn，用户享有自由查看对应源码、修改库代码、重新编译替换 JAR 并与 TConstruct-MITE-Reborn 重新链接组合及逆向调试的全部权利。",
   "authors": [
     "C4 (Original Author of Construct's Armory, Copyright (C) 2018-2019 C4)",
-    "MITE 1.6.4 FishModLoader 3.4 Port Contributors (2026 Modifications under LGPL-3.0-or-later)"
+    "y58293108-dot (ConstructsArmory-MITE-Reborn Maintainer, 2026 Modifications under LGPL-3.0-or-later)"
   ],
   "license": "LGPL-3.0-or-later",
   "icon": "conarm_icon.png",
   "contact": {
-    "homepage": "https://www.curseforge.com/minecraft/mc-mods/constructs-armory",
-    "sources": "https://github.com/TheIllusiveC4/ConstructsArmory"
+    "homepage": "https://github.com/y58293108-dot/ConstructsArmory-MITE-Reborn",
+    "sources": "https://github.com/y58293108-dot/ConstructsArmory-MITE-Reborn",
+    "issues": "https://github.com/y58293108-dot/ConstructsArmory-MITE-Reborn/issues"
   },
   "entrypoints": {
     "main": [
@@ -29,6 +30,6 @@
   "depends": {
     "minecraft": "1.6.4-mite",
     "fishmodloader": ">=3.4.0",
-    "tconstruct": ">=1.7.0"
+    "tconstruct": ">=1.7.1"
   }
 }

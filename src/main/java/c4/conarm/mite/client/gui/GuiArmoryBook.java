@@ -253,7 +253,7 @@ public class GuiArmoryBook extends GuiScreen {
         this.fontRenderer.drawSplitString(
                 "本模组遵循 GNU 宽通用公共许可证第 3 版 (GNU LGPL v3.0) 或更高版本自由分发与修改：\n\n"
                 + "• 完整许可证副本位于 JAR 包内 licenses/LICENSE、GPL.LESSER 与 GPL。\n"
-                + "• 全部修改后的 Java 17 源码均随模组以 LGPL v3.0+ 协议完整开放。\n"
+                + "• 对应开源仓库: github.com/y58293108-dot/ConstructsArmory-MITE-Reborn\n"
                 + "• 软件按“原样 (AS IS)”提供，不含任何担保。\n"
                 + "详情参见 https://www.gnu.org/licenses/",
                 rx, y + 14, 120, 0x2F2216);

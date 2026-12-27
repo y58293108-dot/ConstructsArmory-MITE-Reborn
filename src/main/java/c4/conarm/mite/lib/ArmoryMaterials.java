@@ -26,6 +26,7 @@
 package c4.conarm.mite.lib;
 
 import net.minecraft.Block;
+import net.minecraft.BlockLog;
 import net.minecraft.Item;
 import net.minecraft.ItemStack;
 import net.xiaoyu233.fml.FishModLoader;
@@ -570,11 +571,41 @@ public final class ArmoryMaterials {
      * 1 ingot/unit = 2 halfIngots (so 4-ingot helmet_core needs 8 halfIngots = 4 planks/stones/wolf_furs).
      * Returns int[]{matId, halfIngotUnits} or null if not a valid non-metal part builder material.
      */
+
+    public static List<ItemStack> createPartBuilderRefunds(int matId, int excessHalfUnits, ItemStack sampleInput) {
+        List<ItemStack> refunds = new ArrayList<>();
+        if (excessHalfUnits <= 0) return refunds;
+        if (matId == WOOD) {
+            int plankSub = 0;
+            if (sampleInput != null && (sampleInput.itemID == Block.wood.blockID || sampleInput.itemID == Block.planks.blockID)) {
+                plankSub = sampleInput.getItemSubtype() & 3;
+            }
+            int planks = excessHalfUnits / 2;
+            while (planks > 0) {
+                int batch = Math.min(64, planks);
+                refunds.add(new ItemStack(Block.planks, batch, plankSub));
+                planks -= batch;
+            }
+            int sticks = excessHalfUnits % 2;
+            if (sticks > 0) {
+                refunds.add(new ItemStack(Item.stick, sticks, 0));
+            }
+        } else if (matId == PAPER) {
+            int papers = excessHalfUnits;
+            while (papers > 0) {
+                int batch = Math.min(64, papers);
+                refunds.add(new ItemStack(Item.paper, batch, 0));
+                papers -= batch;
+            }
+        }
+        return refunds;
+    }
+
     public static int[] matchNonMetalPartInput(ItemStack stack) {
         if (stack == null || stack.getItem() == null) return null;
         int id = stack.itemID;
         if (id == Block.planks.blockID) return new int[]{WOOD, 2};
-        if (id == Block.wood.blockID) return new int[]{WOOD, 8};
+        if (id == Block.wood.blockID || (id >= 0 && id < Block.blocksList.length && Block.blocksList[id] instanceof BlockLog)) return new int[]{WOOD, 8};
         if (id == Item.stick.itemID) return new int[]{WOOD, 1};
         // Authentic MITE 196: Stone armor parts disabled!
         if (id == Item.flint.itemID) return new int[]{FLINT, 2};

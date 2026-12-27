@@ -35,6 +35,8 @@ import net.minecraft.InventoryCraftResult;
 import net.minecraft.ItemStack;
 import net.minecraft.NBTTagCompound;
 import net.minecraft.Slot;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ContainerArmorWorktable extends Container {
     public final TileArmorWorktable tile;
@@ -43,6 +45,7 @@ public class ContainerArmorWorktable extends Container {
 
     // Populated by evaluateCraft() so onPickupFromSlot consumes the exact amounts
     private int[] pendingConsume = new int[4];
+    private final List<ItemStack> pendingRefunds = new ArrayList<>();
 
     public ContainerArmorWorktable(EntityPlayer player, TileArmorWorktable tile) {
         super(player);
@@ -101,11 +104,20 @@ public class ContainerArmorWorktable extends Container {
             super.onPickupFromSlot(p, taken);
             updating = true;
             try {
+                List<ItemStack> refundsToGive = new ArrayList<>();
+                for (ItemStack r : pendingRefunds) {
+                    if (r != null && r.stackSize > 0) refundsToGive.add(r.copy());
+                }
+                pendingRefunds.clear();
                 for (int i = 0; i < 4; i++) {
                     if (pendingConsume[i] > 0) {
                         tile.decrStackSize(i, pendingConsume[i]);
                     }
                 }
+                for (ItemStack r : refundsToGive) {
+                    dispenseWorktableRefund(p, r);
+                }
+                tile.onInventoryChanged();
             } finally {
                 updating = false;
             }
@@ -118,8 +130,39 @@ public class ContainerArmorWorktable extends Container {
         evaluateCraft();
     }
 
+    private void dispenseWorktableRefund(EntityPlayer p, ItemStack refund) {
+        if (refund == null || refund.stackSize <= 0) return;
+        ItemStack rem = refund.copy();
+        int[] trySlots = new int[]{2, 1};
+        for (int s : trySlots) {
+            ItemStack cur = this.tile.getStackInSlot(s);
+            if (cur != null && cur.itemID == rem.itemID && cur.getItemSubtype() == rem.getItemSubtype()
+                    && ItemStack.areItemStackTagsEqual(cur, rem)) {
+                int max = cur.getMaxStackSize();
+                int canAdd = Math.min(rem.stackSize, Math.max(0, max - cur.stackSize));
+                if (canAdd > 0) {
+                    cur.stackSize += canAdd;
+                    rem.stackSize -= canAdd;
+                    if (rem.stackSize <= 0) return;
+                }
+            }
+        }
+        for (int s : trySlots) {
+            if (this.tile.getStackInSlot(s) == null) {
+                this.tile.setInventorySlotContents(s, rem.copy());
+                return;
+            }
+        }
+        if (p != null) {
+            if (!p.inventory.addItemStackToInventory(rem) && p.worldObj != null && !p.worldObj.isRemote && rem.stackSize > 0) {
+                p.dropPlayerItem(rem);
+            }
+        }
+    }
+
     public void evaluateCraft() {
         this.pendingConsume = new int[4];
+        this.pendingRefunds.clear();
         ItemStack s0 = this.tile.getStackInSlot(0);
         ItemStack s1 = this.tile.getStackInSlot(1);
         ItemStack s2 = this.tile.getStackInSlot(2);
@@ -143,31 +186,62 @@ public class ContainerArmorWorktable extends Container {
         else if (s0 != null && s0.getItem() instanceof ItemArmorMold
                 && ((ItemArmorMold) s0.getItem()).moldKind == ItemArmorMold.KIND_PATTERN && s3 == null) {
             ItemArmorMold pat = (ItemArmorMold) s0.getItem();
-            int neededHalf = pat.ingotCost * 2;
-            int matId = -1;
-            int c1 = 0, c2 = 0;
-            if (s1 != null) {
-                int[] m1 = ArmoryMaterials.matchNonMetalPartInput(s1);
-                if (m1 != null) {
-                    matId = m1[0];
-                    c1 = Math.min(s1.stackSize, (neededHalf + m1[1] - 1) / m1[1]);
-                    neededHalf -= c1 * m1[1];
-                }
-            }
-            if (neededHalf > 0 && s2 != null) {
-                int[] m2 = ArmoryMaterials.matchNonMetalPartInput(s2);
-                if (m2 != null && (matId < 0 || matId == m2[0])) {
-                    matId = m2[0];
-                    c2 = Math.min(s2.stackSize, (neededHalf + m2[1] - 1) / m2[1]);
-                    neededHalf -= c2 * m2[1];
-                }
-            }
+            int totalNeededHalf = pat.ingotCost * 2;
+            int[] m1 = s1 != null ? ArmoryMaterials.matchNonMetalPartInput(s1) : null;
+            int[] m2 = s2 != null ? ArmoryMaterials.matchNonMetalPartInput(s2) : null;
+            boolean validInputs = (m1 != null || m2 != null)
+                    && (s1 == null || m1 != null)
+                    && (s2 == null || m2 != null)
+                    && (m1 == null || m2 == null || m1[0] == m2[0]);
             ItemArmorPart partItem = ConArmContent.getPartByKey(pat.shapeKey);
-            if (matId >= 0 && neededHalf <= 0 && partItem != null) {
-                result = new ItemStack(partItem, 1, matId);
-                this.pendingConsume[0] = 0; // Stencil is reusable!
-                this.pendingConsume[1] = c1;
-                this.pendingConsume[2] = c2;
+            if (validInputs && partItem != null) {
+                int matId = m1 != null ? m1[0] : m2[0];
+                int avail1 = m1 != null ? s1.stackSize * m1[1] : 0;
+                int avail2 = m2 != null ? s2.stackSize * m2[1] : 0;
+                if (ArmoryMaterials.isAvailable(matId) && avail1 + avail2 >= totalNeededHalf) {
+                    boolean secondFirst = (m1 != null && m2 != null && m2[1] < m1[1]) || (m1 == null);
+                    int remNeed = totalNeededHalf;
+                    int consumedUnits = 0;
+                    ItemStack refundSample = null;
+                    int c1 = 0, c2 = 0;
+                    if (secondFirst) {
+                        if (s2 != null && m2 != null && remNeed > 0) {
+                            c2 = Math.min(s2.stackSize, (remNeed + m2[1] - 1) / m2[1]);
+                            remNeed -= c2 * m2[1];
+                            consumedUnits += c2 * m2[1];
+                            refundSample = s2;
+                        }
+                        if (s1 != null && m1 != null && remNeed > 0) {
+                            c1 = Math.min(s1.stackSize, (remNeed + m1[1] - 1) / m1[1]);
+                            remNeed -= c1 * m1[1];
+                            consumedUnits += c1 * m1[1];
+                            refundSample = s1;
+                        }
+                    } else {
+                        if (s1 != null && m1 != null && remNeed > 0) {
+                            c1 = Math.min(s1.stackSize, (remNeed + m1[1] - 1) / m1[1]);
+                            remNeed -= c1 * m1[1];
+                            consumedUnits += c1 * m1[1];
+                            refundSample = s1;
+                        }
+                        if (s2 != null && m2 != null && remNeed > 0) {
+                            c2 = Math.min(s2.stackSize, (remNeed + m2[1] - 1) / m2[1]);
+                            remNeed -= c2 * m2[1];
+                            consumedUnits += c2 * m2[1];
+                            refundSample = s2;
+                        }
+                    }
+                    if (remNeed <= 0) {
+                        result = new ItemStack(partItem, 1, matId);
+                        this.pendingConsume[0] = 0; // Stencil is reusable!
+                        this.pendingConsume[1] = c1;
+                        this.pendingConsume[2] = c2;
+                        int excess = consumedUnits - totalNeededHalf;
+                        if (excess > 0) {
+                            this.pendingRefunds.addAll(ArmoryMaterials.createPartBuilderRefunds(matId, excess, refundSample));
+                        }
+                    }
+                }
             }
         }
         // Mode C: Existing TinkersArmor in s0 -> Repair, Part Swap, Rename, OR Modifier/Accessory (Armor Forge)

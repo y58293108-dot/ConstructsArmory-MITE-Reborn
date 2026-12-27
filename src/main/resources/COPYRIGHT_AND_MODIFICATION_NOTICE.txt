@@ -7,7 +7,9 @@ Prominent Copyright Notice, Modification Log & GNU LGPL v3.0-or-later Compliance
 本作品（ConArm-MITE）使用了原作者 C4 开发的 Construct's Armory 开源库并对其进行了移植修改：
   - 原作名称：Construct's Armory (1.12.2-1.2.5.10)
   - 原作版权：Copyright (C) 2018-2019 C4
-  - 上游仓库：https://github.com/TheIllusiveC4/ConstructsArmory
+  - 上游原作仓库：https://github.com/TheIllusiveC4/ConstructsArmory
+  - 本移植版开源仓库：https://github.com/y58293108-dot/ConstructsArmory-MITE-Reborn
+  - 配套匠魂本体仓库：https://github.com/y58293108-dot/TConstruct-MITE-Reborn
   - 保护许可：Construct's Armory 库及其在本作品中的全部修改与使用均受
               《GNU 宽通用公共许可证第 3 版或更高版本》(GNU Lesser General Public License
               v3.0 or later, SPDX: LGPL-3.0-or-later) 保护。
@@ -27,6 +29,7 @@ Prominent Copyright Notice, Modification Log & GNU LGPL v3.0-or-later Compliance
    - [2026-12-26] 通过公开接口 `slimeknights.tconstruct.mite.lib.TinkerAddonApi` 实现与独立
      匠魂本体 `TConstruct-MITE` (MIT License) 的运行时动态链接解耦，支持分级护甲金属铸模、
      MITE 196 胸甲 `0.33 = 1 级` 白板属性对齐、原版附魔 100% 禁用及高难特殊暮色森林动态联动；
+   - [2026-12-27 v1.7.1] 修复原木制作部件时多余木板返还机制（严格按树种返还剩余木板/木棍），并更新模组源码跳转仓库链接；
    - [2026-12-27 v1.7.0] 按 MITE 原版规范禁用石制护甲与石护甲部件，补齐 `zh_cn.lang` 与
      `zh_CN.lang` 全中文汉化，并修复 EMI / Holy-GL4ES 多层透明混合渲染色块问题。
 

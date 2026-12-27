@@ -28,6 +28,7 @@ package c4.conarm.mite.common;
 import c4.conarm.mite.lib.ArmoryMaterial;
 import c4.conarm.mite.lib.ArmoryMaterials;
 import net.minecraft.ItemStack;
+import java.util.List;
 import slimeknights.tconstruct.mite.api.TinkerAddonApi;
 import slimeknights.tconstruct.mite.lib.CastTierSystem;
 
@@ -113,6 +114,11 @@ public final class TConstruct2Bridge implements TinkerAddonApi.ISmelteryCastHand
 
     @Override
     public ItemStack tryBuildPart(ItemStack patternStack, ItemStack mat1, ItemStack mat2, int[] consumeOut) {
+        return tryBuildPartWithRefunds(patternStack, mat1, mat2, consumeOut, null);
+    }
+
+    @Override
+    public ItemStack tryBuildPartWithRefunds(ItemStack patternStack, ItemStack mat1, ItemStack mat2, int[] consumeOut, List<ItemStack> refundOut) {
         if (patternStack == null || !(patternStack.getItem() instanceof ItemArmorMold)) return null;
         ItemArmorMold mold = (ItemArmorMold) patternStack.getItem();
 
@@ -120,8 +126,6 @@ public final class TConstruct2Bridge implements TinkerAddonApi.ISmelteryCastHand
         int slotUsed = mat1 != null ? 1 : 2;
         if (mStack == null) return null;
 
-        // MITE 196 Workbench-Style Armor Cast Forging / Upgrading in Part Builder:
-        // Armor Wood Pattern OR Lower-Tier Permanent Armor Cast + 2 Higher-Tier Ingots -> Tier-T Permanent Armor Cast!
         if (mold.moldKind == ItemArmorMold.KIND_PATTERN || mold.moldKind == ItemArmorMold.KIND_METAL_CAST) {
             int targetTier = CastTierSystem.getUpgradeTierFromIngotStack(mStack);
             int curTier = (mold.moldKind == ItemArmorMold.KIND_METAL_CAST) ? CastTierSystem.getCastTier(patternStack) : 0;
@@ -137,17 +141,60 @@ public final class TConstruct2Bridge implements TinkerAddonApi.ISmelteryCastHand
         ItemArmorPart part = ConArmContent.PARTS_BY_KEY.get(mold.shapeKey);
         if (part == null) return null;
 
-        int[] match = ArmoryMaterials.matchNonMetalPartInput(mStack);
-        if (match == null) return null;
-        int matId = match[0];
-        int halfUnits = match[1];
+        int[] match1 = mat1 != null ? ArmoryMaterials.matchNonMetalPartInput(mat1) : null;
+        int[] match2 = mat2 != null ? ArmoryMaterials.matchNonMetalPartInput(mat2) : null;
+        if (match1 == null && match2 == null) return null;
+        if (mat1 != null && match1 == null) return null;
+        if (mat2 != null && match2 == null) return null;
+        if (match1 != null && match2 != null && match1[0] != match2[0]) return null;
+
+        int matId = match1 != null ? match1[0] : match2[0];
+        if (!ArmoryMaterials.isAvailable(matId)) return null;
         ArmoryMaterial mat = ArmoryMaterials.get(matId);
         if (mat.isCastableMetal()) return null;
 
         int needHalfUnits = part.getHalfIngotCost();
-        if (mStack.stackSize * halfUnits < needHalfUnits) return null;
-        consumeOut[0] = 0; // Stencil is reusable when crafting non-metal parts!
-        consumeOut[slotUsed] = (needHalfUnits + halfUnits - 1) / halfUnits;
+        int avail1 = match1 != null ? mat1.stackSize * match1[1] : 0;
+        int avail2 = match2 != null ? mat2.stackSize * match2[1] : 0;
+        if (avail1 + avail2 < needHalfUnits) return null;
+
+        boolean secondFirst = (match1 != null && match2 != null && match2[1] < match1[1]) || (match1 == null);
+        int firstSlot = secondFirst ? 2 : 1;
+        int secondSlot = secondFirst ? 1 : 2;
+        ItemStack firstStack = secondFirst ? mat2 : mat1;
+        ItemStack secondStack = secondFirst ? mat1 : mat2;
+        int firstUnit = secondFirst ? (match2 != null ? match2[1] : 0) : (match1 != null ? match1[1] : 0);
+        int secondUnit = secondFirst ? (match1 != null ? match1[1] : 0) : (match2 != null ? match2[1] : 0);
+
+        int remNeed = needHalfUnits;
+        int consumedUnits = 0;
+        ItemStack refundSample = null;
+        if (firstStack != null && firstUnit > 0 && remNeed > 0) {
+            int take = Math.min(firstStack.stackSize, (remNeed + firstUnit - 1) / firstUnit);
+            consumeOut[firstSlot] = take;
+            int u = take * firstUnit;
+            remNeed -= u;
+            consumedUnits += u;
+            refundSample = firstStack;
+        }
+        if (secondStack != null && secondUnit > 0 && remNeed > 0) {
+            int take = Math.min(secondStack.stackSize, (remNeed + secondUnit - 1) / secondUnit);
+            consumeOut[secondSlot] = take;
+            int u = take * secondUnit;
+            remNeed -= u;
+            consumedUnits += u;
+            refundSample = secondStack;
+        }
+        if (remNeed > 0) {
+            consumeOut[1] = 0;
+            consumeOut[2] = 0;
+            return null;
+        }
+        consumeOut[0] = 0;
+        int excess = consumedUnits - needHalfUnits;
+        if (excess > 0 && refundOut != null) {
+            refundOut.addAll(ArmoryMaterials.createPartBuilderRefunds(matId, excess, refundSample));
+        }
         return new ItemStack(part, 1, matId);
     }
 }

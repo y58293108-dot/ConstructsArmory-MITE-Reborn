@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'c4.conarm.mite'
-version = '1.7.0'
+version = '1.7.1'
 
 java {
     toolchain {
@@ -13,23 +13,16 @@ java {
 
 sourceSets {
     compileStubs {
-        java {
-            srcDirs = ['src/compileStubs/java']
-        }
+        java { srcDirs = ['src/compileStubs/java'] }
     }
     main {
-        java {
-            srcDirs = ['src/main/java']
-        }
-        resources {
-            srcDirs = ['src/main/resources']
-        }
+        java { srcDirs = ['src/main/java'] }
+        resources { srcDirs = ['src/main/resources'] }
         compileClasspath += sourceSets.compileStubs.output
     }
 }
 
 dependencies {
-    // Place 1.6.4-MITE.jar, FishModLoader-v3.4.2.jar, and TConstruct-MITE-1.7.0.jar in libs/
     compileStubsCompileOnly fileTree(dir: 'libs', include: ['*.jar'])
     compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 }
@@ -42,7 +35,7 @@ tasks.withType(JavaCompile).configureEach {
 
 tasks.named('jar', Jar) {
     archiveBaseName.set('ConArm-MITE')
-    archiveVersion.set('1.7.0')
+    archiveVersion.set('1.7.1')
     duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     from('LICENSE', 'COPYING.GPL3', 'COPYING.LESSER', 'COPYRIGHT_AND_MODIFICATION_NOTICE.txt')
 }
